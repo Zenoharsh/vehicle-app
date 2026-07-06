@@ -105,4 +105,19 @@ function initModForm() {
     };
   } 
 }
+
+window.filterModifications = function() {
+  const input = document.getElementById("search-mod-ba").value.toLowerCase();
+  const rows = document.querySelectorAll("#mod-table-body tr");
+  
+  rows.forEach(row => {
+    // BA Number is Column 2
+    const baText = row.children[1]?.innerText.toLowerCase() || "";
+    if (baText.includes(input)) {
+      row.style.display = "";
+    } else {
+      row.style.display = "none";
+    }
+  });
+}
 

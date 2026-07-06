@@ -104,8 +104,8 @@ window.electronAPI.on("APP_CONFIG", async (config) => {
 });
 
 async function loadAllHTMLComponents() {
-  const pages = ['home', 'settings', 'vehicles', 'drivers', 'modifications', 'training', 'maintenance', 'repairs', 'documents', 'launchers', 'ngen', 'history', 'ceme'];
-  const modals = ['vehicle-modal', 'command-text-modal', 'driver-modal', 'mod-modal', 'training-modal', 'repair-modal', 'document-modal', 'launcher-modal', 'ngen-modal', 'ceme-modal', 'manage-columns-modal'];
+  const pages = ['home', 'settings', 'vehicles', 'drivers', 'modifications', 'training', 'maintenance', 'maintenance-logs', 'repairs', 'documents', 'launchers', 'ngen', 'history', 'ceme'];
+  const modals = ['vehicle-modal', 'command-text-modal', 'driver-modal', 'mod-modal', 'training-modal', 'maintenance-logs-modal', 'repair-modal', 'document-modal', 'launcher-modal', 'ngen-modal', 'ceme-modal', 'manage-columns-modal'];
   const pC = document.getElementById('pages-container');
   const mC = document.getElementById('modals-container');
   if (!pC || !mC) return;
@@ -134,6 +134,7 @@ function initForms() {
   initLauncherForm();
   initNGenForm();
   initCemeForm();
+  if (typeof initMaintenanceLogsForm === 'function') initMaintenanceLogsForm();
 }
 
 
@@ -183,6 +184,7 @@ function showPage(id) {
     loadRepairs();
     loadRepairDropdown();
   }
+  if (id === "maintenance-logs") loadMaintenanceLogs();
 }
 
 function openModal(id) {

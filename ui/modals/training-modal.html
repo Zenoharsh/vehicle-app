@@ -11,6 +11,9 @@
           Record Training
         </h3>
         <form id="training-form" class="space-y-4 font-mono">
+          <select id="t-ba" class="w-full p-2 border-2 border-gray-400 outline-none" required>
+            <option value="">Select BA No...</option>
+          </select>
           <input
             id="t-title"
             placeholder="Event Title"
@@ -22,11 +25,10 @@
             class="w-full p-2 border-2 border-gray-400 outline-none"
             required
           >
-            <option value="">Category</option>
-            <option value="Physical">Physical</option>
-            <option value="Technical">Technical</option>
-            <option value="Firing">Firing</option>
-            <option value="Other">Other</option>
+            <option value="">Cadre</option>
+            <option value="Driving Cadre">Driving Cadre</option>
+            <option value="Floatation">Floatation</option>
+            <option value="Field Firing">Field Firing</option>
           </select>
           <input
             id="t-date"

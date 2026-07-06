@@ -199,4 +199,19 @@ window.deleteColumn = async function(id, colName) {
     showToast("❌ Error deleting column");
   }
 };
+
+window.filterMaintenance = function() {
+  const input = document.getElementById("search-maint-ba").value.toLowerCase();
+  const rows = document.querySelectorAll("#maint-table-body tr.vehicle-row");
+  
+  rows.forEach(row => {
+    // BA Number is Column 2
+    const baText = row.children[1]?.innerText.toLowerCase() || "";
+    if (baText.includes(input)) {
+      row.style.display = "";
+    } else {
+      row.style.display = "none";
+    }
+  });
+}
 

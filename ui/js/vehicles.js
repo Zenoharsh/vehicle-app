@@ -37,7 +37,7 @@ async function loadVehicles() {
           v.general_remarks || "—"
         }</td>
         <td class="px-6 py-4 text-right">
-          <button onclick="editVehicle(event, ${v.vehicle_id}, \`${escapeHtml(v.ba_no)}\`, \`${escapeHtml(v.vehicle_type)}\`, \`${escapeHtml(v.class || "")}\`, \`${escapeHtml(v.coy)}\`, \`${escapeHtml(v.general_remarks || "")}\`)" class="text-army-700 hover:text-black font-bold text-sm mr-3">Edit</button>
+          <button onclick="editVehicle(event, ${v.vehicle_id}, \`${escapeHtml(v.ba_no)}\`, \`${escapeHtml(v.vehicle_type)}\`, \`${escapeHtml(v.class || "")}\`, \`${escapeHtml(v.coy)}\`, \`${escapeHtml(v.general_remarks || "")}\`, \`${escapeHtml(v.status || "ON_ROAD")}\`)" class="text-army-700 hover:text-black font-bold text-sm mr-3">Edit</button>
           <button onclick="deleteVehicle(event, ${v.vehicle_id}, \`${escapeHtml(v.ba_no)}\`)" class="text-red-600 hover:text-red-800 font-bold text-sm">Delete</button>
         </td>
       </tr>
@@ -66,10 +66,11 @@ window.openAddVehicleModal = function() {
   if(form) form.reset();
   const title = document.querySelector('#vehicle-modal h2, #vehicle-modal h3');
   if (title) title.innerText = 'ADD VEHICLE';
+  document.getElementById("v-status").value = "ON_ROAD"; // Default
   openModal('vehicle-modal');
 }
 
-window.editVehicle = function(e, id, ba_no, type, v_class, coy, remarks) {
+window.editVehicle = function(e, id, ba_no, type, v_class, coy, remarks, status) {
   if (e) e.stopPropagation();
   editingVehicleId = id;
   document.getElementById("v-ba").value = ba_no;
@@ -77,6 +78,7 @@ window.editVehicle = function(e, id, ba_no, type, v_class, coy, remarks) {
   document.getElementById("v-class").value = v_class || "";
   document.getElementById("v-coy").value = coy;
   document.getElementById("v-remarks").value = remarks || "";
+  document.getElementById("v-status").value = status || "ON_ROAD";
   const mTitle = document.querySelector('#vehicle-modal h2, #vehicle-modal h3');
   if (mTitle) mTitle.innerText = 'EDIT VEHICLE';
   openModal('vehicle-modal');
@@ -128,6 +130,7 @@ if (vForm) {
       class: document.getElementById("v-class").value,
       coy: document.getElementById("v-coy").value,
       general_remarks: document.getElementById("v-remarks").value,
+      status: document.getElementById("v-status").value,
     };
     const url = editingVehicleId ? `/api/vehicles/${editingVehicleId}` : "/api/vehicles";
     const method = editingVehicleId ? "PUT" : "POST";

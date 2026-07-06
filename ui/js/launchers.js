@@ -9,8 +9,19 @@ async function loadLaunchers() {
     tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-gray-500">No launchers found.</td></tr>`;
     return;
   }
+  window.launchersData = launchers;
+  renderLaunchers(launchers);
+}
 
-  launchers.forEach((l, i) => {
+function renderLaunchers(data) {
+  const tbody = document.getElementById("launcher-table-body");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+  if (!data || data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-gray-500">No launchers found.</td></tr>`;
+    return;
+  }
+  data.forEach((l, i) => {
     tbody.innerHTML += `
       <tr class="hover:bg-gray-50">
         <td class="px-6 py-4 text-gray-500 font-mono">${i + 1}</td>
@@ -25,6 +36,25 @@ async function loadLaunchers() {
       </tr>
     `;
   });
+}
+
+window.filterAndSortLaunchers = function() {
+  if (!window.launchersData) return;
+  const search = document.getElementById("search-launcher")?.value.toLowerCase() || "";
+  const sort = document.getElementById("sort-launcher")?.value || "none";
+  
+  let filtered = window.launchersData.filter(l => {
+    const coy = (l.coy || "").toLowerCase();
+    const status = (l.status || "").toLowerCase();
+    return coy.includes(search) || status.includes(search);
+  });
+  
+  if (sort === "coy_asc") filtered.sort((a, b) => (a.coy || "").localeCompare(b.coy || ""));
+  else if (sort === "coy_desc") filtered.sort((a, b) => (b.coy || "").localeCompare(a.coy || ""));
+  else if (sort === "status_asc") filtered.sort((a, b) => (a.status || "").localeCompare(b.status || ""));
+  else if (sort === "status_desc") filtered.sort((a, b) => (b.status || "").localeCompare(a.status || ""));
+  
+  renderLaunchers(filtered);
 }
 
 let editingLauncherId = null;

@@ -60,10 +60,12 @@ async function initDB() {
 
     CREATE TABLE IF NOT EXISTS training (
       training_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      vehicle_id INTEGER,
       title TEXT,
       category TEXT,
       conducted_on TEXT,
-      remarks TEXT
+      remarks TEXT,
+      FOREIGN KEY(vehicle_id) REFERENCES vehicles(vehicle_id)
     );
 
     CREATE TABLE IF NOT EXISTS repair_logs (
@@ -77,6 +79,14 @@ async function initDB() {
     );
 
     CREATE TABLE IF NOT EXISTS ceme_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      vehicle_id INTEGER NOT NULL,
+      date TEXT NOT NULL,
+      remarks TEXT,
+      FOREIGN KEY(vehicle_id) REFERENCES vehicles(vehicle_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS maintenance_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       vehicle_id INTEGER NOT NULL,
       date TEXT NOT NULL,
@@ -115,6 +125,7 @@ async function initDB() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       release_date TEXT,
       equipment TEXT NOT NULL,
+      quantity INTEGER DEFAULT 1,
       oem_details TEXT,
       remarks TEXT
     );
@@ -142,6 +153,15 @@ async function initDB() {
   } catch (e) {
     // Column likely already exists, ignore
   }
+
+  // Safe migrations for new client requirements
+  try {
+    await db.exec(`ALTER TABLE training ADD COLUMN vehicle_id INTEGER REFERENCES vehicles(vehicle_id);`);
+  } catch(e) {}
+  
+  try {
+    await db.exec(`ALTER TABLE ngen_vehicles ADD COLUMN quantity INTEGER DEFAULT 1;`);
+  } catch(e) {}
 
   // Pre-seed some default dynamic columns for the maintenance module
   try {

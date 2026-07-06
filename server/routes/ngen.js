@@ -10,11 +10,11 @@ router.get("/", async (req, res) => {
 
 router.post("/", async (req, res) => {
   const db = getDB();
-  const { release_date, equipment, oem_details, remarks } = req.body;
+  const { release_date, equipment, quantity, oem_details, remarks } = req.body;
   try {
     await db.run(
-      `INSERT INTO ngen_vehicles (release_date, equipment, oem_details, remarks) VALUES (?, ?, ?, ?)`,
-      release_date, equipment, oem_details, remarks
+      `INSERT INTO ngen_vehicles (release_date, equipment, quantity, oem_details, remarks) VALUES (?, ?, ?, ?, ?)`,
+      release_date, equipment, quantity || 1, oem_details, remarks
     );
     res.json({ success: true });
   } catch (err) {
@@ -25,11 +25,11 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   const db = getDB();
   const id = req.params.id;
-  const { release_date, equipment, oem_details, remarks } = req.body;
+  const { release_date, equipment, quantity, oem_details, remarks } = req.body;
   try {
     await db.run(
-      `UPDATE ngen_vehicles SET release_date=?, equipment=?, oem_details=?, remarks=? WHERE id=?`,
-      release_date, equipment, oem_details, remarks, id
+      `UPDATE ngen_vehicles SET release_date=?, equipment=?, quantity=?, oem_details=?, remarks=? WHERE id=?`,
+      release_date, equipment, quantity || 1, oem_details, remarks, id
     );
     res.json({ success: true });
   } catch (err) {
