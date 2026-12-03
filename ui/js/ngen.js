@@ -54,7 +54,7 @@ window.editNGen = function(e, id, eq, qty, date, oem, remarks) {
 
 async function deleteNGen(e, id, eq) {
   if (e) e.stopPropagation();
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete ${eq}?`))) return;
   const res = await api('/api/ngen/' + id, { method: 'DELETE' });
   if (res && res.success) {
     loadNGen();
@@ -92,4 +92,4 @@ function initNGenForm() {
       }
     };
   }
-}
+}

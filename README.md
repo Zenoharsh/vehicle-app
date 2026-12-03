@@ -5,7 +5,7 @@
 ## 🚀 Features
 
 - **Fleet Register:** Track all vehicles, including their status (ON ROAD / OFF ROAD), BA numbers, and specific company assignments (Coy).
-- **Driver Management:** Keep records of drivers, their qualifications, and assigned vehicles.
+- **Driver Management:** Keep records of drivers and the vehicle types they are qualified on.
 - **Maintenance & Daily Parade:** 
   - Log daily maintenance roll calls with specific remarks.
   - Dedicated Maintenance Logs module for recording long-term maintenance events.
@@ -39,6 +39,9 @@
    npm run dist
    ```
    This will generate a `.exe` setup file in the `dist/` directory.
+
+## 🌐 Using More Than One PC
+Client PCs must enter the server's IP address and its access key. Both are in **Settings**; the key is shown on the server PC. Traffic is not encrypted, so use a trusted network only.
 
 ## 🗄️ Database
 The application utilizes SQLite. The schema automatically initializes and migrates upon startup, ensuring seamless upgrades without data loss. 

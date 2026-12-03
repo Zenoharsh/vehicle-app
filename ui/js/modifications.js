@@ -66,7 +66,7 @@ window.editMod = function(e, id, vehicle_id, modification, authority, date, rema
 
 async function deleteMod(e, id, name) {
   if (e) e.stopPropagation();
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete modification ${name}?`))) return;
   const res = await api('/api/modifications/' + id, { method: 'DELETE' });
   if (res && res.success) {
     loadModifications();
@@ -120,4 +120,4 @@ window.filterModifications = function() {
     }
   });
 }
-
+

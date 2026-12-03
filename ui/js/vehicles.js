@@ -110,7 +110,7 @@ window.filterVehicles = function() {
 
 async function deleteVehicle(e, id, ba_no) {
   if (e) e.stopPropagation();
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete vehicle ${ba_no} and ALL of its records? This cannot be undone.`))) return;
   const res = await api('/api/vehicles/' + id, { method: 'DELETE' });
   if (res && res.success) {
     loadVehicles();
@@ -135,7 +135,7 @@ if (vForm) {
     const url = editingVehicleId ? `/api/vehicles/${editingVehicleId}` : "/api/vehicles";
     const method = editingVehicleId ? "PUT" : "POST";
     try {
-      const response = await fetch(API_URL + url, {
+      const response = await apiFetch(url, {
         method: method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -291,4 +291,4 @@ async function saveVehicleChecks(vehicleId) {
   if (res && res.success) showToast("✅ CME status updated successfully.");
   else showToast("❌ Failed to save CME status.");
 }
-
+

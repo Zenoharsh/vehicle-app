@@ -1,5 +1,5 @@
-const express = require("express");
-const router = express.Router();
+const asyncRouter = require("../asyncRouter");
+const router = asyncRouter();
 const { getDB } = require("../db");
 
 // GET all CEME logs, joining with vehicles for relational data

@@ -1,5 +1,5 @@
-const express = require("express");
-const router = express.Router();
+const asyncRouter = require("../asyncRouter");
+const router = asyncRouter();
 const { getDB } = require("../db");
 
 // Get all modifications (Joined with Vehicle BA Number)
@@ -8,6 +8,7 @@ router.get("/", async (req, res) => {
   const rows = await db.all(`
     SELECT 
       m.mod_id,
+      m.vehicle_id,
       m.modification,
       m.authority,
       m.date,

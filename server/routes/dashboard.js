@@ -1,5 +1,5 @@
-const express = require("express");
-const router = express.Router();
+const asyncRouter = require("../asyncRouter");
+const router = asyncRouter();
 const { getDB } = require("../db");
 
 router.get("/", async (req, res) => {
@@ -10,6 +10,8 @@ router.get("/", async (req, res) => {
     SELECT COUNT(*) as count FROM vehicles WHERE status = 'OFF_ROAD'
   `);
 
+  const total = await db.get("SELECT COUNT(*) as count FROM vehicles");
+
   // 2. Count Active Repairs
   const activeRepairs = await db.get(`
     SELECT COUNT(*) as count FROM repair_logs WHERE status != 'RECTIFIED'
@@ -17,6 +19,7 @@ router.get("/", async (req, res) => {
 
   // Return combined stats
   res.json({
+    total_vehicles: total.count,
     off_road: offRoad.count,
     active_repairs: activeRepairs.count,
   });

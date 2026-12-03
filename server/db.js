@@ -71,10 +71,10 @@ async function initDB() {
     CREATE TABLE IF NOT EXISTS repair_logs (
       repair_id INTEGER PRIMARY KEY AUTOINCREMENT,
       vehicle_id INTEGER NOT NULL,
-      description TEXT NOT NULL,
-      status TEXT CHECK(status IN ('PENDING', 'RESOLVED')) DEFAULT 'PENDING',
-      reported_date TEXT,
-      resolved_date TEXT,
+      defect TEXT,
+      reported_on TEXT,
+      status TEXT CHECK(status IN ('PENDING','IN_PROGRESS','RECTIFIED')) DEFAULT 'PENDING',
+      remarks TEXT,
       FOREIGN KEY(vehicle_id) REFERENCES vehicles(vehicle_id)
     );
 
@@ -171,6 +171,11 @@ async function initDB() {
     await db.exec(`ALTER TABLE daily_inspections ADD COLUMN custom_data TEXT DEFAULT '{}'`);
   } catch (e) {}
 
+  await migrateRepairLogs();
+
+  // Enforce the links between tables (SQLite leaves this off by default)
+  await db.exec("PRAGMA foreign_keys = ON");
+
   // Initialize default Command Texts so modals aren't empty
   await db.run(
     `INSERT OR IGNORE INTO command_texts (key, content) VALUES ('SOP', '')`
@@ -182,9 +187,61 @@ async function initDB() {
   return db;
 }
 
+// v2.1.0 created repair_logs with column names the app never used.
+// Rebuild such tables, keeping any rows.
+async function migrateRepairLogs() {
+  const columns = await db.all("PRAGMA table_info(repair_logs)");
+  if (columns.some((c) => c.name === "defect")) return;
+
+  await db.exec("BEGIN");
+  try {
+    await db.exec(`
+      CREATE TABLE repair_logs_new (
+        repair_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        vehicle_id INTEGER NOT NULL,
+        defect TEXT,
+        reported_on TEXT,
+        status TEXT CHECK(status IN ('PENDING','IN_PROGRESS','RECTIFIED')) DEFAULT 'PENDING',
+        remarks TEXT,
+        FOREIGN KEY(vehicle_id) REFERENCES vehicles(vehicle_id)
+      );
+      INSERT INTO repair_logs_new (repair_id, vehicle_id, defect, reported_on, status, remarks)
+      SELECT repair_id, vehicle_id, description, reported_date,
+             CASE status WHEN 'RESOLVED' THEN 'RECTIFIED' ELSE status END,
+             CASE WHEN resolved_date IS NULL THEN '' ELSE '[Resolved on ' || resolved_date || ']' END
+      FROM repair_logs;
+      DROP TABLE repair_logs;
+      ALTER TABLE repair_logs_new RENAME TO repair_logs;
+      COMMIT;
+    `);
+  } catch (err) {
+    await db.exec("ROLLBACK");
+    throw err;
+  }
+}
+
 function getDB() {
   if (!db) throw new Error("DB not initialized");
   return db;
 }
 
-module.exports = { initDB, getDB };
+// Throws if the file is damaged or is not one of our databases
+async function checkBackupFile(filePath) {
+  const test = await open({
+    filename: filePath,
+    driver: sqlite3.Database,
+    mode: sqlite3.OPEN_READONLY,
+  });
+  try {
+    const result = await test.get("PRAGMA integrity_check");
+    if (result.integrity_check !== "ok") throw new Error("The backup database is damaged.");
+    const table = await test.get(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'vehicles'"
+    );
+    if (!table) throw new Error("This ZIP is not a backup from this app.");
+  } finally {
+    await test.close();
+  }
+}
+
+module.exports = { initDB, getDB, checkBackupFile };

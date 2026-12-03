@@ -9,6 +9,10 @@ async function loadDashboard() {
       const repairEl = document.getElementById("stat-repair");
       const alertEl = document.getElementById("stat-alert-count");
 
+      const totalEl = document.getElementById("stat-total");
+      const onRoadEl = document.getElementById("stat-on");
+      if (totalEl) totalEl.innerText = stats.total_vehicles;
+      if (onRoadEl) onRoadEl.innerText = stats.total_vehicles - stats.off_road;
       if (offRoadEl) offRoadEl.innerText = stats.off_road;
       if (repairEl) repairEl.innerText = stats.active_repairs;
       if (alertEl) alertEl.innerText = stats.active_repairs;
@@ -62,4 +66,4 @@ async function saveCommandText() {
   if (currentCommandKey === "SOP") loadSOP();
   if (currentCommandKey === "GENERAL_INSTRUCTIONS") loadInstructions();
 }
-
+

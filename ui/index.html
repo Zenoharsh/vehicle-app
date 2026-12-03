@@ -27,9 +27,11 @@
                 600: "#AA8C2C"
               }
             },
+            boxShadow: { hard: "0 4px 16px rgba(15, 20, 16, 0.10)" },
             fontFamily: {
               sans: ["Inter", "system-ui", "sans-serif"],
-              mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
+              mono: ["Inter", "Segoe UI", "system-ui", "sans-serif"],
+              stencil: ["Inter", "Segoe UI", "system-ui", "sans-serif"],
               serif: ["Cinzel", "Baskerville", "Georgia", "Cambria", "Times New Roman", "Times", "serif"],
             },
           },
@@ -49,23 +51,23 @@
   <body class="h-screen flex flex-col bg-gray-50 text-gray-800 font-sans overflow-hidden">
     
     <!-- TOP NAVBAR -->
-    <header class="h-32 bg-gradient-to-r from-red-800 to-red-950 border-b-4 border-yellow-500 flex items-center justify-between px-8 z-30 shrink-0 shadow-2xl text-white relative">
+    <header class="h-20 bg-gradient-to-r from-red-800 to-red-950 border-b-2 border-yellow-500 flex items-center justify-between px-6 z-30 shrink-0 shadow-2xl text-white relative">
       <div class="flex items-center gap-6">
         
         <!-- Menu Button -->
-        <button onclick="toggleSidebar()" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+        <button onclick="toggleSidebar()" aria-label="Show or hide menu names" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
           <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
         </button>
 
         <!-- Logo Badge -->
-        <div class="rounded-full border-[3px] border-yellow-500 p-2 bg-transparent flex items-center justify-center shadow-[0_0_15px_rgba(234,179,8,0.3)] shrink-0">
-          <img src="assets/logo.png" alt="Logo" class="h-20 w-20 object-contain drop-shadow-xl" onerror="this.style.display='none'" />
+        <div class="rounded-full border-2 border-yellow-500 p-1 bg-transparent flex items-center justify-center shadow-[0_0_15px_rgba(234,179,8,0.3)] shrink-0">
+          <img src="assets/logo.png" alt="Logo" class="h-12 w-12 object-contain drop-shadow-xl" onerror="this.style.display='none'" />
         </div>
 
         <!-- Typography & Pills -->
-        <div class="flex flex-col justify-center pb-2">
+        <div class="flex flex-col justify-center">
           <!-- Titles -->
-          <h1 class="text-4xl font-black text-yellow-500 tracking-tight drop-shadow-lg leading-none mb-1">15th Battalion</h1>
+          <h1 class="text-2xl font-black text-yellow-500 tracking-tight drop-shadow-lg leading-none mb-1">15th Battalion</h1>
           <h2 class="text-xs text-white uppercase tracking-[0.2em] font-bold">BRIGADE OF THE GUARDS</h2>
         </div>
 
@@ -85,58 +87,38 @@
     <div class="flex-1 flex flex-row overflow-hidden relative">
       
       <!-- LEFT SIDEBAR -->
-      <aside id="left-sidebar" class="w-20 sidebar-collapsed bg-army-900 border-r border-gray-800 flex flex-col py-6 shrink-0 z-20 shadow-2xl overflow-y-auto">
-        <nav class="flex-1 flex flex-col gap-2 px-3">
-          <button onclick="showPage('home')" class="nav-button flex items-center gap-4 w-full px-4 py-3 text-sm font-semibold text-gray-300 rounded-lg transition-colors hover:bg-white/10 hover:text-white">
-            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-            <span class="sidebar-text tracking-widest uppercase">Dashboard</span>
-          </button>
-          
-          <div class="mt-6 mb-2 px-4">
-            <p class="sidebar-text text-xs font-bold text-gray-500 uppercase tracking-[0.2em]">Modules</p>
-          </div>
-
-          <button onclick="showPage('vehicles')" class="nav-button flex items-center gap-4 w-full px-4 py-3 text-sm font-semibold text-gray-300 rounded-lg transition-colors hover:bg-white/10 hover:text-white">
-            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
-            <span class="sidebar-text tracking-widest uppercase">Fleet Register</span>
-          </button>
-          
-          <button onclick="showPage('documents')" class="nav-button flex items-center gap-4 w-full px-4 py-3 text-sm font-semibold text-gray-300 rounded-lg transition-colors hover:bg-white/10 hover:text-white">
-            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            <span class="sidebar-text tracking-widest uppercase">Documents</span>
-          </button>
-          
-          <button onclick="showPage('history')" class="nav-button flex items-center gap-4 w-full px-4 py-3 text-sm font-semibold text-gray-300 rounded-lg transition-colors hover:bg-white/10 hover:text-white">
-            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <span class="sidebar-text tracking-widest uppercase">History</span>
-          </button>
-
-          <button onclick="showPage('ceme')" class="nav-button flex items-center gap-4 w-full px-4 py-3 text-sm font-semibold text-gray-300 rounded-lg transition-colors hover:bg-white/10 hover:text-white">
-            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"></path></svg>
-            <span class="sidebar-text tracking-widest uppercase">CEME</span>
-          </button>
-
-          <div class="mt-auto pt-6 border-t border-gray-800 px-4"></div>
-          
-          <button onclick="showPage('settings')" class="nav-button flex items-center gap-4 w-full px-4 py-3 text-sm font-semibold text-gray-300 rounded-lg transition-colors hover:bg-white/10 hover:text-white">
-            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-            <span class="sidebar-text tracking-widest uppercase">Settings</span>
-          </button>
-          
-          <button onclick="window.close()" class="nav-button flex items-center gap-4 w-full px-4 py-3 text-sm font-semibold text-red-400 rounded-lg transition-colors hover:bg-red-500/10 hover:text-red-300">
-            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-            <span class="sidebar-text tracking-widest uppercase">Exit</span>
-          </button>
+      <aside id="left-sidebar" class="w-60 bg-army-900 flex flex-col py-4 shrink-0 z-20 shadow-2xl overflow-y-auto">
+        <nav class="flex-1 flex flex-col gap-0.5 px-3">
+          <button data-page="home" onclick="showPage('home')" title="Dashboard" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/></svg><span class="sidebar-text">Dashboard</span></button>
+          <p class="nav-heading"><span class="sidebar-text">Daily Work</span></p>
+          <button data-page="maintenance" onclick="showPage('maintenance')" title="Daily Parade" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6v16h12V5h-3M9 3h6v4H9zM9 13l2 2 4-4"/></svg><span class="sidebar-text">Daily Parade</span></button>
+          <button data-page="ceme" onclick="showPage('ceme')" title="CEME Logs" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v8m-4-4h8M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><span class="sidebar-text">CEME Logs</span></button>
+          <button data-page="maintenance-logs" onclick="showPage('maintenance-logs')" title="Maintenance Logs" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4L15 12l-3-3z"/></svg><span class="sidebar-text">Maintenance Logs</span></button>
+          <button data-page="repairs" onclick="showPage('repairs')" title="Repairs" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span class="sidebar-text">Repairs</span></button>
+          <p class="nav-heading"><span class="sidebar-text">Fleet &amp; People</span></p>
+          <button data-page="vehicles" onclick="showPage('vehicles')" title="Vehicles" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 16V6H3v10h2m8 0H9m4-8h4l4 4v4h-2M5 16a2 2 0 104 0 2 2 0 10-4 0zm10 0a2 2 0 104 0 2 2 0 10-4 0z"/></svg><span class="sidebar-text">Vehicles</span></button>
+          <button data-page="drivers" onclick="showPage('drivers')" title="Drivers" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM5 21a7 7 0 0114 0z"/></svg><span class="sidebar-text">Drivers</span></button>
+          <button data-page="training" onclick="showPage('training')" title="Training" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1z"/></svg><span class="sidebar-text">Training</span></button>
+          <button data-page="modifications" onclick="showPage('modifications')" title="Modifications" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 7a2 2 0 104 0 2 2 0 10-4 0zM6 17a2 2 0 104 0 2 2 0 10-4 0z"/></svg><span class="sidebar-text">Modifications</span></button>
+          <p class="nav-heading"><span class="sidebar-text">Equipment &amp; Records</span></p>
+          <button data-page="launchers" onclick="showPage('launchers')" title="Launchers" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg><span class="sidebar-text">Launchers</span></button>
+          <button data-page="ngen" onclick="showPage('ngen')" title="NGE" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span class="sidebar-text">NGE</span></button>
+          <button data-page="documents" onclick="showPage('documents')" title="Documents" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6m-6 4h6"/></svg><span class="sidebar-text">Documents</span></button>
+          <button data-page="history" onclick="showPage('history')" title="History" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 3M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><span class="sidebar-text">History</span></button>
+          <div class="mt-auto pt-3"></div>
+          <button data-page="settings" onclick="showPage('settings')" title="Settings" class="nav-button"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.2 2.2m8.4 8.4l2.2 2.2m0-12.8l-2.2 2.2m-8.4 8.4l-2.2 2.2"/></svg><span class="sidebar-text">Settings</span></button>
+          <button onclick="window.close()" title="Exit" class="nav-button nav-exit"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 16l4-4-4-4m4 4H9m3 8H5V4h7"/></svg><span class="sidebar-text">Exit</span></button>
         </nav>
       </aside>
 
       <!-- CONTENT AREA -->
-      <main class="flex-1 overflow-y-auto p-8 bg-gray-100 relative shadow-inner">
+      <main class="flex-1 overflow-y-auto p-6 bg-gray-100 relative">
         <div class="mx-auto max-w-[1600px] h-full">
           <div id="pages-container" class="h-full"></div>
         </div>
       </main>
       <div id="modals-container"></div>
+      <div id="toast-container" class="fixed bottom-6 right-6 flex flex-col gap-2 z-[10000]"></div>
       
       <!-- Custom Prompt Modal -->
       <div id="custom-prompt-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
@@ -176,12 +158,19 @@
     <script src="js/ceme.js"></script>
     <script src="js/carousel.js"></script>
     <script>
+      // Remembers whether the menu shows names or only icons
+      function setSidebar(collapsed) {
+        const sidebar = document.getElementById('left-sidebar');
+        sidebar.classList.toggle('w-60', !collapsed);
+        sidebar.classList.toggle('w-20', collapsed);
+        sidebar.classList.toggle('sidebar-collapsed', collapsed);
+        localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '');
+      }
       function toggleSidebar() {
         const sidebar = document.getElementById('left-sidebar');
-        sidebar.classList.toggle('w-64');
-        sidebar.classList.toggle('w-20');
-        sidebar.classList.toggle('sidebar-collapsed');
+        setSidebar(!sidebar.classList.contains('sidebar-collapsed'));
       }
+      setSidebar(localStorage.getItem('sidebarCollapsed') === '1');
     </script>
   </body>
 </html>

@@ -3,6 +3,7 @@
 // ================================
 const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const fs = require("fs");
+const crypto = require("crypto");
 const AdmZip = require("adm-zip");
 const path = require("path");
 
@@ -21,7 +22,12 @@ ipcMain.handle("load-html", async (event, filename) => {
 
 ipcMain.handle("save-config", async (event, config) => {
   try {
-    saveConfig(config);
+    const mode = config.mode === "client" ? "client" : "server";
+    const next = { ...loadConfig(), mode, serverIp: config.serverIp };
+    if (mode === "client") next.clientKey = config.clientKey;
+    saveConfig(next);
+    app.relaunch();
+    app.quit();
     return true;
   } catch (err) {
     console.error("Failed to save config:", err);
@@ -29,11 +35,14 @@ ipcMain.handle("save-config", async (event, config) => {
   }
 });
 
+ipcMain.handle("load-config", async () => loadConfig());
+
 ipcMain.handle("log-error", async (event, msg) => {
-  fs.appendFileSync('scratch/ui_log.txt', msg + '\n');
+  fs.appendFileSync(path.join(app.getPath("userData"), "ui_log.txt"), msg + '\n');
 });
 
 ipcMain.handle("export-backup", async (event) => {
+  if (runningMode !== "server") return { success: false, msg: SERVER_ONLY };
   const { canceled, filePath } = await dialog.showSaveDialog({
     defaultPath: "15th-bn-backup.zip",
     filters: [{ name: "Zip Archives", extensions: ["zip"] }]
@@ -57,6 +66,7 @@ ipcMain.handle("export-backup", async (event) => {
 });
 
 ipcMain.handle("import-backup", async (event) => {
+  if (runningMode !== "server") return { success: false, msg: SERVER_ONLY };
   const { canceled, filePaths } = await dialog.showOpenDialog({
     properties: ["openFile"],
     filters: [{ name: "Zip Archives", extensions: ["zip"] }]
@@ -64,12 +74,7 @@ ipcMain.handle("import-backup", async (event) => {
   if (canceled || filePaths.length === 0) return { success: false, msg: "Canceled" };
   
   try {
-    const db = require("./server/db").getDB();
-    await db.close();
-    
-    const zip = new AdmZip(filePaths[0]);
-    zip.extractAllTo(app.getPath("userData"), true);
-    
+    await restoreBackup(filePaths[0]);
     app.relaunch();
     app.exit(0);
     return { success: true };
@@ -81,8 +86,54 @@ ipcMain.handle("import-backup", async (event) => {
 // ================================
 // Server & DB Imports
 // ================================
-const { initDB } = require("./server/db");
+const { initDB, getDB, checkBackupFile } = require("./server/db");
 const { startServer } = require("./server/server");
+
+let runningMode = null;
+const SERVER_ONLY = "Backup and restore only work on the server PC.";
+const DB_NAME = "unit_command_final_v2.db";
+
+// Checks the backup fully before touching any live data
+async function restoreBackup(zipPath) {
+  const dataDir = app.getPath("userData");
+  const livePath = path.join(dataDir, DB_NAME);
+  const tempDir = fs.mkdtempSync(path.join(app.getPath("temp"), "bn-restore-"));
+
+  try {
+    const zip = new AdmZip(zipPath);
+    const dbEntry = zip.getEntry(DB_NAME);
+    if (!dbEntry) throw new Error("This ZIP is not a backup from this app.");
+    const tempDb = path.join(tempDir, DB_NAME);
+    fs.writeFileSync(tempDb, dbEntry.getData());
+    await checkBackupFile(tempDb);
+
+    // Read every upload now, so a damaged ZIP fails before anything is replaced
+    const uploads = zip
+      .getEntries()
+      .filter((e) => !e.isDirectory && e.entryName.startsWith("uploads/"))
+      .map((e) => ({ name: path.win32.basename(e.entryName), data: e.getData() }));
+
+    const uploadsDir = path.join(dataDir, "uploads");
+    fs.mkdirSync(uploadsDir, { recursive: true });
+    for (const file of uploads) {
+      fs.writeFileSync(path.join(uploadsDir, file.name), file.data);
+    }
+
+    await getDB().close();
+    const safetyCopy = path.join(dataDir, "before-restore.db");
+    fs.rmSync(safetyCopy, { force: true });
+    try {
+      fs.copyFileSync(livePath, safetyCopy);
+      fs.copyFileSync(tempDb, livePath);
+    } catch (err) {
+      if (fs.existsSync(safetyCopy)) fs.copyFileSync(safetyCopy, livePath);
+      await initDB(); // Keep the app usable
+      throw err;
+    }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
 
 // ================================
 // App Config Helpers
@@ -92,6 +143,23 @@ const CONFIG_PATH = path.join(app.getPath("userData"), "app-config.json");
 function loadConfig() {
   if (!fs.existsSync(CONFIG_PATH)) return null;
   return JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+}
+
+// Returns the key clients need, creating it the first time
+function ensureServerKey() {
+  const cfg = loadConfig() || {};
+  if (!cfg.serverKey) {
+    cfg.serverKey = crypto.randomBytes(8).toString("hex");
+    saveConfig(cfg);
+  }
+  return cfg.serverKey;
+}
+
+async function startAsServer() {
+  runningMode = "server";
+  await initDB();
+  startServer(ensureServerKey());
+  createMainWindow("server");
 }
 
 function saveConfig(config) {
@@ -127,6 +195,7 @@ function createMainWindow(mode, serverIp = null) {
     mainWindow.webContents.send("APP_CONFIG", {
       mode,
       serverIp: serverIp || "localhost",
+      accessKey: mode === "server" ? ensureServerKey() : loadConfig().clientKey || "",
       apiUrl,
     });
   });
@@ -154,20 +223,16 @@ app.on("ready", async () => {
     }
 
     if (cfg.mode === "server") {
-      // Start Database and API Server
-      await initDB();
-      startServer();
-      createMainWindow("server");
+      await startAsServer();
     } else {
       // Client Mode Logic
       if (!cfg.serverIp) {
         // Fallback to server if config is broken
-        cfg = { mode: "server", serverIp: "localhost" };
+        cfg = { ...cfg, mode: "server", serverIp: "localhost" };
         saveConfig(cfg);
-        await initDB();
-        startServer();
-        createMainWindow("server");
+        await startAsServer();
       } else {
+        runningMode = "client";
         createMainWindow("client", cfg.serverIp);
       }
     }

@@ -98,7 +98,7 @@ function initCemeForm() {
 }
 
 window.deleteCeme = async function(id) {
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete this CEME log?`))) return;
   const res = await api(`/api/ceme/${id}`, { method: "DELETE" });
   if (res && res.success) {
     showToast("✅ CEME Log deleted!");
@@ -106,4 +106,4 @@ window.deleteCeme = async function(id) {
   } else {
     showToast("❌ Error deleting CEME Log");
   }
-}
+}

@@ -1,5 +1,5 @@
-const express = require("express");
-const router = express.Router();
+const asyncRouter = require("../asyncRouter");
+const router = asyncRouter();
 const { getDB } = require("../db");
 
 // Get all training records

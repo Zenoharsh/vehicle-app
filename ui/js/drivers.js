@@ -3,7 +3,7 @@
 // ===============================
 async function loadDrivers() {
   const coy = document.getElementById("filter-coy")?.value || "";
-  const type = document.getElementById("filter-type")?.value || "";
+  const type = document.getElementById("filter-driver-type")?.value || "";
   let url = "/api/drivers";
   const params = [];
   if (coy) params.push(`coy=${encodeURIComponent(coy)}`);
@@ -47,23 +47,27 @@ async function loadVehicleMeta() {
   ["d-coy", "filter-coy"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
+    const selected = el.value;
     const first = el.firstElementChild;
     el.innerHTML = "";
     el.appendChild(first);
     meta.coys.forEach(
       (c) => (el.innerHTML += `<option value="${c}">${c}</option>`)
     );
+    el.value = selected;
   });
 
-  ["d-type", "filter-type"].forEach((id) => {
+  ["d-type", "filter-driver-type"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
+    const selected = el.value;
     const first = el.firstElementChild;
     el.innerHTML = "";
     el.appendChild(first);
     meta.vehicle_types.forEach(
       (t) => (el.innerHTML += `<option value="${t}">${t}</option>`)
     );
+    el.value = selected;
   });
 }
 
@@ -94,7 +98,7 @@ window.editDriver = function(e, id, army_no, name, coy, type, license, remarks) 
 
 async function deleteDriver(e, id, name) {
   if (e) e.stopPropagation();
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete driver ${name}?`))) return;
   const res = await api('/api/drivers/' + id, { method: 'DELETE' });
   if (res && res.success) {
     loadDrivers();
@@ -134,4 +138,4 @@ if (dForm) {
   };
 } 
 }
-
+

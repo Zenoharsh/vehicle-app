@@ -187,7 +187,7 @@ window.addColumnsFromModal = async function() {
 };
 
 window.deleteColumn = async function(id, colName) {
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete column ${colName}?`))) return;
   
   const res = await api(`/api/dynamic_columns/${id}`, { method: 'DELETE' });
   if (res && res.success) {
@@ -214,4 +214,4 @@ window.filterMaintenance = function() {
     }
   });
 }
-
+

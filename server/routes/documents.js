@@ -1,5 +1,5 @@
-const express = require("express");
-const router = express.Router();
+const asyncRouter = require("../asyncRouter");
+const router = asyncRouter();
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
@@ -29,6 +29,12 @@ const storage = multer.diskStorage({
   }
 });
 
+// Only the file name matters, so documents still open after a restore on a
+// different PC. Older rows hold a full path, which this reduces to the name.
+function storedPath(filePath) {
+  return path.join(uploadsDir, path.win32.basename(filePath));
+}
+
 const upload = multer({ storage: storage });
 
 router.get("/", async (req, res) => {
@@ -52,10 +58,11 @@ router.post("/", upload.single("file"), async (req, res) => {
   try {
     await db.run(
       `INSERT INTO documents (doc_type, date, equipment_name, remarks, file_path, file_name) VALUES (?, ?, ?, ?, ?, ?)`,
-      doc_type, date, equipment_name, remarks, req.file.path, req.file.originalname
+      doc_type, date, equipment_name, remarks, req.file.filename, req.file.originalname
     );
     res.json({ success: true });
   } catch (err) {
+    fs.rmSync(req.file.path, { force: true });
     res.status(500).json({ error: err.message });
   }
 });
@@ -67,8 +74,9 @@ router.get("/download/:id", async (req, res) => {
     if (!row) {
       return res.status(404).json({ error: "File not found" });
     }
-    if (fs.existsSync(row.file_path)) {
-      res.download(row.file_path, row.file_name);
+    const filePath = storedPath(row.file_path);
+    if (fs.existsSync(filePath)) {
+      res.download(filePath, row.file_name);
     } else {
       res.status(404).json({ error: "File does not exist on disk" });
     }
@@ -84,7 +92,10 @@ router.get("/download/:id", async (req, res) => {
 router.delete('/:id', async (req, res) => {
   const db = getDB();
   try {
+    const row = await db.get('SELECT file_path FROM documents WHERE id = ?', req.params.id);
+    if (!row) return res.status(404).json({ error: "Document not found" });
     await db.run('DELETE FROM documents WHERE id = ?', req.params.id);
+    fs.rmSync(storedPath(row.file_path), { force: true });
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });

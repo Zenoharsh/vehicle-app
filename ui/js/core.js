@@ -25,6 +25,9 @@ function escapeHtml(unsafe) {
 window.showToast = function(message, type = "success") {
   const container = document.getElementById("toast-container");
   if (!container) return;
+  if (message.startsWith("❌")) type = "error";
+  // Don't stack the same message many times
+  if ([...container.children].some((t) => t.innerText === message)) return;
   const toast = document.createElement("div");
   const bgColor = type === "success" ? "bg-army-700" : type === "error" ? "bg-red-600" : "bg-gray-800";
   toast.className = `px-4 py-3 text-white font-mono font-bold text-sm shadow-hard border-2 border-army-900 ${bgColor} transform transition-all duration-300 translate-y-full opacity-0`;
@@ -45,7 +48,7 @@ window.showToast = function(message, type = "success") {
   }, 3000);
 }
 
-window.showConfirm = function(message) {
+window.showConfirm = function(message = "Are you sure?") {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "fixed inset-0 bg-black/70 flex items-center justify-center z-[9999]";
@@ -100,7 +103,8 @@ window.electronAPI.on("APP_CONFIG", async (config) => {
   }
 
   initSettingsPage();
-    loadDashboard(); // Initial data load
+  markActiveNav("home");
+  loadDashboard(); // Initial data load
 });
 
 async function loadAllHTMLComponents() {
@@ -141,12 +145,27 @@ function initForms() {
 // ===============================
 // 3. CORE API UTILITY
 // ===============================
+// Like fetch, but adds the server address and the access key
+function apiFetch(endpoint, opts = {}) {
+  const headers = {
+    ...opts.headers,
+    "X-Access-Key": currentAppConfig?.accessKey || "",
+  };
+  return fetch(API_URL + endpoint, { ...opts, headers });
+}
+
 async function api(endpoint, opts) {
   try {
-    const res = await fetch(API_URL + endpoint, opts);
-    return await res.json();
+    const res = await apiFetch(endpoint, opts);
+    const data = await res.json();
+    if (!res.ok && (res.status === 401 || !opts)) {
+      showToast("❌ " + (data.error || "Server error"));
+      return null;
+    }
+    return data;
   } catch (e) {
     console.error("API Error:", e);
+    showToast("❌ Cannot reach the server.");
     return null;
   }
 }
@@ -161,6 +180,8 @@ function showPage(id) {
 
   const target = document.getElementById(id + "-page");
   if (target) target.classList.add("active");
+  document.querySelector("main").scrollTop = 0;
+  markActiveNav(id);
 
   // Trigger module-specific loaders
   if (id === "home") loadDashboard();
@@ -187,6 +208,19 @@ function showPage(id) {
   if (id === "maintenance-logs") loadMaintenanceLogs();
 }
 
+// Highlights the open page in the side menu
+function markActiveNav(id) {
+  document.querySelectorAll(".nav-button[data-page]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.page === id);
+  });
+}
+
+// Esc closes the open form
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll('[id$="-modal"]:not(.hidden)').forEach((m) => closeModal(m.id));
+});
+
 function openModal(id) {
   const el = document.getElementById(id);
   if (el) {
@@ -202,4 +236,4 @@ function closeModal(id) {
     el.classList.remove("flex");
   }
 }
-
+

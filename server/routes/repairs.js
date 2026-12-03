@@ -1,5 +1,5 @@
-const express = require("express");
-const router = express.Router();
+const asyncRouter = require("../asyncRouter");
+const router = asyncRouter();
 const { getDB } = require("../db");
 
 // Get all active repairs (Pending/In_Progress) joined with Vehicle info
@@ -56,7 +56,7 @@ router.post("/:id/resolve", async (req, res) => {
   try {
     await db.run(
       `UPDATE repair_logs 
-       SET status = 'RECTIFIED', remarks = remarks || ' [Resolved: ' || ? || ']' 
+       SET status = 'RECTIFIED', remarks = COALESCE(remarks, '') || ' [Resolved: ' || ? || ']' 
        WHERE repair_id = ?`,
       remarks || "Fixed",
       repairId

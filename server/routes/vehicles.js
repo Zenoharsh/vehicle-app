@@ -1,5 +1,5 @@
-const express = require("express");
-const router = express.Router();
+const asyncRouter = require("../asyncRouter");
+const router = asyncRouter();
 const { getDB } = require("../db");
 
 // ==========================================
@@ -88,16 +88,17 @@ router.get("/history/:date", async (req, res) => {
 // ==========================================
 router.post("/", async (req, res) => {
   const db = getDB();
-  const { ba_no, vehicle_type, coy, class: v_class, general_remarks } = req.body;
+  const { ba_no, vehicle_type, coy, class: v_class, status, general_remarks } = req.body;
 
   const result = await db.run(
     `INSERT INTO vehicles
-     (ba_no, vehicle_type, class, coy, general_remarks, created_at)
-     VALUES (?,?,?,?,?,datetime('now'))`,
+     (ba_no, vehicle_type, class, coy, status, general_remarks, created_at)
+     VALUES (?,?,?,?,?,?,datetime('now'))`,
     ba_no,
     vehicle_type,
     v_class,
     coy,
+    status || "ON_ROAD",
     general_remarks
   );
 
@@ -261,6 +262,9 @@ router.delete("/:id", async (req, res) => {
     await db.run("DELETE FROM repair_logs WHERE vehicle_id = ?", id);
     await db.run("DELETE FROM modifications WHERE vehicle_id = ?", id);
     await db.run("DELETE FROM daily_inspections WHERE vehicle_id = ?", id);
+    await db.run("DELETE FROM ceme_logs WHERE vehicle_id = ?", id);
+    await db.run("DELETE FROM maintenance_logs WHERE vehicle_id = ?", id);
+    await db.run("DELETE FROM training WHERE vehicle_id = ?", id);
     await db.run("DELETE FROM vehicle_checks WHERE vehicle_id = ?", id);
     await db.run("DELETE FROM vehicles WHERE vehicle_id = ?", id);
     await db.run("COMMIT");

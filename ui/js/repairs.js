@@ -96,7 +96,7 @@ if (rForm) {
 }
 
 async function resolveRepair(id) {
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Mark this defect as rectified?`))) return;
   const res = await api(`/api/repairs/${id}/resolve`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -108,4 +108,4 @@ async function resolveRepair(id) {
     showToast("Error resolving repair");
   }
 }
-
+

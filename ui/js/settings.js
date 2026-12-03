@@ -20,6 +20,21 @@ function toggleIPField() {
   const ipInput = document.getElementById("config-ip");
   if (!ipInput) return;
 
+  // The server shows its own key; a client must type in the server's key
+  const keyInput = document.getElementById("config-key");
+  const keyHelp = document.getElementById("config-key-help");
+  if (keyInput && keyHelp) {
+    keyInput.readOnly = mode === "server";
+    keyInput.value =
+      mode === currentAppConfig?.mode ? currentAppConfig.accessKey : "";
+    keyHelp.innerText =
+      mode === "client"
+        ? "Copy this from the Settings page on the server PC."
+        : currentAppConfig?.mode === "server"
+        ? "Type this key into every client PC."
+        : "The key will appear here after restarting as a server.";
+  }
+
   if (mode === "server") {
     ipInput.value = "localhost";
     ipInput.disabled = true;
@@ -31,7 +46,7 @@ function toggleIPField() {
   }
 }
 
-function saveSettings() {
+async function saveSettings() {
   const mode = document.getElementById("config-mode").value;
   const serverIp =
     document.getElementById("config-ip").value.trim() || "localhost";
@@ -41,12 +56,14 @@ function saveSettings() {
     );
     return;
   }
-  const newConfig = { mode, serverIp };
-  if (window.electronAPI.saveConfig) {
-    window.electronAPI.saveConfig(newConfig);
-  } else {
-    console.error("electronAPI.saveConfig not found in preload.js");
+  const clientKey = document.getElementById("config-key").value.trim();
+  if (mode === "client" && !clientKey) {
+    showToast("❌ Please enter the access key from the server PC.");
+    return;
   }
+  // The app restarts when this succeeds
+  const saved = await window.electronAPI.saveConfig({ mode, serverIp, clientKey });
+  if (!saved) showToast("❌ Could not save settings.");
 }
 
 async function exportBackup() {
@@ -77,4 +94,4 @@ async function importBackup() {
     showToast("❌ Restore failed: " + res.msg, "error");
   }
 }
-
+

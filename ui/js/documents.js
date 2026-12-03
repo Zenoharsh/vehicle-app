@@ -19,11 +19,40 @@ async function loadDocuments() {
         <td class="px-6 py-4">${escapeHtml(d.equipment_name || "—")}</td>
         <td class="px-6 py-4">${escapeHtml(d.remarks || "—")}</td>
         <td class="px-6 py-4 text-right">
-          <a href="${API_URL}/api/documents/download/${d.id}" target="_blank" class="text-army-700 hover:text-army-900 font-bold underline text-sm">Download</a>
+          <button onclick="downloadDocument(${d.id})" class="text-army-700 hover:text-army-900 font-bold underline text-sm mr-3">Download</button>
+          <button onclick="deleteDocument(${d.id})" class="text-red-600 hover:text-red-800 font-bold text-sm">Delete</button>
         </td>
       </tr>
     `;
   });
+}
+
+async function downloadDocument(id) {
+  try {
+    const res = await apiFetch(`/api/documents/download/${id}`);
+    if (!res.ok) throw new Error((await res.json()).error);
+    const header = res.headers.get("Content-Disposition") || "";
+    const encoded = header.match(/filename\*=UTF-8''([^;]+)/);
+    const plain = header.match(/filename="([^"]+)"/);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await res.blob());
+    link.download = encoded ? decodeURIComponent(encoded[1]) : plain ? plain[1] : "document";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  } catch (err) {
+    showToast("❌ Download failed: " + err.message);
+  }
+}
+
+async function deleteDocument(id) {
+  if (!(await showConfirm("Delete this document and its file? This cannot be undone."))) return;
+  const res = await api(`/api/documents/${id}`, { method: "DELETE" });
+  if (res && res.success) {
+    showToast("✅ Document deleted!");
+    loadDocuments();
+  } else {
+    showToast("❌ Error deleting document");
+  }
 }
 
 function initDocumentForm() {
@@ -42,7 +71,7 @@ function initDocumentForm() {
       formData.append("file", fileInput.files[0]);
 
       try {
-        const res = await fetch(API_URL + "/api/documents", {
+        const res = await apiFetch("/api/documents", {
           method: "POST",
           body: formData
         });
@@ -60,4 +89,4 @@ function initDocumentForm() {
       }
     };
   }
-}
+}

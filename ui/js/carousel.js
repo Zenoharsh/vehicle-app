@@ -1,42 +1,59 @@
-
+// ===============================
+// HOME HERO SLIDESHOW
+// ===============================
 let currentSlide = 0;
-const heroImages = [];
-for (let i = 1; i <= 13; i++) {
-  heroImages.push(`assets/hero-${i}.jpeg`);
-}
 let carouselTimer = null;
+const SLIDE_TIME = 6000;
+const heroImages = Array.from({ length: 13 }, (_, i) => `assets/hero-${i + 1}.jpeg`);
 
 function initCarousel() {
-  const container = document.getElementById('carousel-images');
-  if (!container) return;
-  
-  container.innerHTML = '';
-  heroImages.forEach((src, i) => {
-    container.innerHTML += `
-      <img src="${src}" class="absolute inset-0 w-full h-full object-contain bg-white transition-opacity duration-1000 ${i === 0 ? 'opacity-100' : 'opacity-0'}" id="slide-${i}">
-    `;
+  const container = document.getElementById("carousel-images");
+  const dots = document.getElementById("carousel-dots");
+  const hero = document.getElementById("hero");
+  if (!container || !dots || !hero) return;
+
+  // Each slide is a blurred copy filling the space, with the full photo on top
+  container.innerHTML = heroImages
+    .map(
+      (src) => `
+      <div class="hero-slide">
+        <img src="${src}" class="hero-blur" alt="" />
+        <img src="${src}" class="hero-photo" alt="" />
+      </div>`
+    )
+    .join("");
+  dots.innerHTML = heroImages
+    .map((_, i) => `<button onclick="showSlide(${i})" aria-label="Photo ${i + 1}"></button>`)
+    .join("");
+
+  document.getElementById("hero-date").innerText = new Date().toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
-  
-  if (carouselTimer) clearInterval(carouselTimer);
-  carouselTimer = setInterval(() => { window.nextSlide() }, 5000);
+
+  hero.onmouseenter = stopCarousel;
+  hero.onmouseleave = startCarousel;
+  showSlide(0);
 }
 
-window.nextSlide = function() {
-  const oldSlide = document.getElementById(`slide-${currentSlide}`);
-  if (oldSlide) oldSlide.classList.replace('opacity-100', 'opacity-0');
-  
-  currentSlide = (currentSlide + 1) % heroImages.length;
-  
-  const newSlide = document.getElementById(`slide-${currentSlide}`);
-  if (newSlide) newSlide.classList.replace('opacity-0', 'opacity-100');
+function stopCarousel() {
+  clearInterval(carouselTimer);
+  carouselTimer = null;
+}
+
+function startCarousel() {
+  stopCarousel();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  carouselTimer = setInterval(() => showSlide(currentSlide + 1, true), SLIDE_TIME);
+}
+
+// Moves to a slide, wrapping around at both ends
+window.showSlide = function (index, automatic = false) {
+  currentSlide = (index + heroImages.length) % heroImages.length;
+  document.querySelectorAll(".hero-slide").forEach((el, i) => el.classList.toggle("active", i === currentSlide));
+  document.querySelectorAll("#carousel-dots button").forEach((el, i) => el.classList.toggle("active", i === currentSlide));
+  // Give a photo picked by hand its full time, unless the mouse is pausing it
+  if (!automatic && !document.getElementById("hero").matches(":hover")) startCarousel();
 };
 
-window.prevSlide = function() {
-  const oldSlide = document.getElementById(`slide-${currentSlide}`);
-  if (oldSlide) oldSlide.classList.replace('opacity-100', 'opacity-0');
-  
-  currentSlide = (currentSlide - 1 + heroImages.length) % heroImages.length;
-  
-  const newSlide = document.getElementById(`slide-${currentSlide}`);
-  if (newSlide) newSlide.classList.replace('opacity-0', 'opacity-100');
-};
+window.nextSlide = () => showSlide(currentSlide + 1);
+window.prevSlide = () => showSlide(currentSlide - 1);

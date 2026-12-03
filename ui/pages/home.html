@@ -1,179 +1,57 @@
-<div id="home-page" class="page active h-full">
-  <div class="flex flex-col lg:flex-row gap-8 h-full">
-
-    <!-- Left/Center: Carousel -->
-    <div
-      class="flex-1 relative h-[600px] lg:h-auto bg-white overflow-hidden rounded-[15px] shadow-[0_15px_40px_rgba(0,0,0,0.6)] border border-gray-700 group flex-shrink-0">
-      <!-- Images container -->
-      <div id="carousel-images" class="w-full h-full relative"></div>
-
-      <!-- Controls -->
-      <button onclick="prevSlide()"
-        class="absolute left-6 top-1/2 -translate-y-1/2 bg-black/40 backdrop-blur-md hover:bg-black/60 border border-white/10 text-white p-3 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity z-20">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-        </svg>
-      </button>
-      <button onclick="nextSlide()"
-        class="absolute right-6 top-1/2 -translate-y-1/2 bg-black/40 backdrop-blur-md hover:bg-black/60 border border-white/10 text-white p-3 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity z-20">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </button>
-
-      <!-- Gradient Overlay for text readability -->
-      <div
-        class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-tr from-black/60 via-black/10 to-transparent z-10 pointer-events-none">
-      </div>
-
-      <!-- Mercedes-Style Typography Overlay -->
-      <div class="absolute bottom-10 left-10 z-20 text-white drop-shadow-2xl">
-        <h1
-          class="text-4xl md:text-5xl font-serif font-black uppercase tracking-widest text-amber-400 drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)]">
-          15<span class="lowercase text-[0.6em] align-top">th</span> BATTALION</h1>
-        <p class="text-base md:text-lg tracking-[0.25em] font-bold uppercase text-white mt-2 drop-shadow-md">Brigade of
-          the Guards</p>
+<div id="home-page" class="page active">
+  <section id="hero" class="hero" aria-label="Photo slideshow">
+    <div id="carousel-images" class="absolute inset-0"></div>
+    <div class="hero-shade"></div>
+    <div class="hero-text">
+      <p id="hero-date" class="hero-date"></p>
+      <h1>15<sup>th</sup> Battalion</h1>
+      <p class="hero-sub">Brigade of the Guards</p>
+      <div class="flex flex-wrap gap-3 mt-7">
+        <button onclick="showPage('maintenance')" class="hero-btn hero-btn-main">Start Daily Parade</button>
+        <button onclick="showPage('repairs'); loadRepairDropdown(); openAddRepairModal()" class="hero-btn">Report a Defect</button>
       </div>
     </div>
+    <button onclick="prevSlide()" class="hero-arrow left-4" aria-label="Previous photo">&#8249;</button>
+    <button onclick="nextSlide()" class="hero-arrow right-4" aria-label="Next photo">&#8250;</button>
+    <div id="carousel-dots" class="hero-dots"></div>
+  </section>
 
-    <!-- Right Panel: Action Stack -->
-    <div class="w-full lg:w-80 flex flex-col gap-2 flex-shrink-0 pb-4">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+    <button onclick="showPage('vehicles')" class="stat-card" style="--accent:#1B2418"><span id="stat-total" class="stat-number">—</span><span class="stat-label">Total vehicles</span></button>
+    <button onclick="showPage('vehicles')" class="stat-card" style="--accent:#2f7d3b"><span id="stat-on" class="stat-number">—</span><span class="stat-label">On road</span></button>
+    <button onclick="showPage('vehicles')" class="stat-card" style="--accent:#991b1b"><span id="stat-off" class="stat-number">—</span><span class="stat-label">Off road</span></button>
+    <button onclick="showPage('repairs')" class="stat-card" style="--accent:#b7860b"><span id="stat-repair" class="stat-number">—</span><span class="stat-label">Active defects</span></button>
+  </div>
 
-      <!-- Primary Action -->
-      <div onclick="showPage('ceme')"
-        class="cursor-pointer bg-yellow-500 text-black p-4 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-lg rounded-sm border-2 border-yellow-600 group">
-        <div class="flex flex-col">
-          <span class="text-xs font-bold text-yellow-900 uppercase tracking-widest mb-1">Quick Action</span>
-          <h3 class="font-bold text-xl uppercase tracking-wider">CEME Logs</h3>
-        </div>
-        <div class="p-3 bg-black/10 rounded-sm group-hover:bg-black/20 transition-colors">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path>
-          </svg>
-        </div>
-      </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-5">
+    <section class="panel"><h2 class="panel-title mb-2">Daily Work</h2>
+      <button onclick="showPage('maintenance')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6v16h12V5h-3M9 3h6v4H9zM9 13l2 2 4-4"/></svg></span><span><b>Daily Parade</b><small>Mark today's roll</small></span></button>
+      <button onclick="showPage('ceme')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v8m-4-4h8M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg></span><span><b>CEME Logs</b><small>Record CEME work</small></span></button>
+      <button onclick="showPage('maintenance-logs')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4L15 12l-3-3z"/></svg></span><span><b>Maintenance Logs</b><small>Long-term upkeep</small></span></button>
+      <button onclick="showPage('repairs')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span><span><b>Repairs</b><small>Report and fix defects</small></span></button>
+    </section>
+    <section class="panel"><h2 class="panel-title mb-2">Fleet &amp; People</h2>
+      <button onclick="showPage('vehicles')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 16V6H3v10h2m8 0H9m4-8h4l4 4v4h-2M5 16a2 2 0 104 0 2 2 0 10-4 0zm10 0a2 2 0 104 0 2 2 0 10-4 0z"/></svg></span><span><b>Vehicles</b><small>Register and status</small></span></button>
+      <button onclick="showPage('drivers')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM5 21a7 7 0 0114 0z"/></svg></span><span><b>Drivers</b><small>Unit driver list</small></span></button>
+      <button onclick="showPage('training')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1z"/></svg></span><span><b>Training</b><small>Cadres and firing</small></span></button>
+      <button onclick="showPage('modifications')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 7a2 2 0 104 0 2 2 0 10-4 0zM6 17a2 2 0 104 0 2 2 0 10-4 0z"/></svg></span><span><b>Modifications</b><small>Changes to vehicles</small></span></button>
+    </section>
+    <section class="panel"><h2 class="panel-title mb-2">Equipment &amp; Records</h2>
+      <button onclick="showPage('launchers')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span><span><b>Launchers</b><small>Holdings and status</small></span></button>
+      <button onclick="showPage('ngen')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg></span><span><b>NGE</b><small>New equipment</small></span></button>
+      <button onclick="showPage('documents')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6m-6 4h6"/></svg></span><span><b>Documents</b><small>Upload and find files</small></span></button>
+      <button onclick="showPage('history')" class="module-row"><span class="module-icon"><svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 3M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg></span><span><b>History</b><small>Past parade rolls</small></span></button>
+    </section>
+  </div>
 
-      <!-- Module Cards -->
-      <div class="text-xs font-bold text-gray-400 uppercase tracking-widest mt-2 px-1">Command Modules</div>
-
-      <div onclick="showPage('vehicles')"
-        class="cursor-pointer bg-army-700 text-white p-3 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-md border-l-4 border-y border-r border-gray-600 rounded-sm">
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-          </svg>
-          <h3 class="font-bold uppercase tracking-wider text-sm">Vehicles</h3>
-        </div>
-        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </div>
-
-      <div onclick="showPage('drivers')"
-        class="cursor-pointer bg-slate-800 text-white p-3 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-md border-l-4 border-y border-r border-slate-600 rounded-sm">
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-          </svg>
-          <h3 class="font-bold uppercase tracking-wider text-sm">Drivers</h3>
-        </div>
-        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </div>
-
-      <div onclick="showPage('modifications')"
-        class="cursor-pointer bg-[#3a2f28] text-white p-3 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-md border-l-4 border-y border-r border-[#5a4f48] rounded-sm">
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
-            </path>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z">
-            </path>
-          </svg>
-          <h3 class="font-bold uppercase tracking-wider text-sm">Modifications</h3>
-        </div>
-        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </div>
-
-      <div onclick="showPage('training')"
-        class="cursor-pointer bg-[#2c3e50] text-white p-3 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-md border-l-4 border-y border-r border-[#4c5e70] rounded-sm">
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
-            </path>
-          </svg>
-          <h3 class="font-bold uppercase tracking-wider text-sm">Training</h3>
-        </div>
-        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </div>
-
-      <div onclick="showPage('launchers')"
-        class="cursor-pointer bg-army-800 text-white p-3 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-md border-l-4 border-y border-r border-gray-600 rounded-sm">
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-          </svg>
-          <h3 class="font-bold uppercase tracking-wider text-sm">Launchers</h3>
-        </div>
-        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </div>
-
-      <div onclick="showPage('ngen')"
-        class="cursor-pointer bg-army-800 text-white p-3 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-md border-l-4 border-y border-r border-gray-600 rounded-sm">
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
-            </path>
-          </svg>
-          <h3 class="font-bold uppercase tracking-wider text-sm">NGE</h3>
-        </div>
-        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </div>
-
-      <div onclick="showPage('maintenance-logs')"
-        class="cursor-pointer bg-army-700 text-white p-3 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-md border-l-4 border-y border-r border-gray-600 rounded-sm mt-1">
-        <div class="flex items-center gap-3">
-          <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z"></path>
-          </svg>
-          <h3 class="font-bold uppercase tracking-wider text-sm">Maintenance Logs</h3>
-        </div>
-        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </div>
-
-      <div onclick="showPage('maintenance')"
-        class="cursor-pointer bg-gray-200 text-gray-900 p-3 flex items-center justify-between hover:brightness-110 hover:-translate-y-1 transition-all duration-200 shadow-md border-l-4 border-y border-r border-gray-400 rounded-sm mt-auto">
-        <div class="flex items-center gap-3">
-          <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
-            </path>
-          </svg>
-          <div class="flex flex-col">
-            <h3 class="font-bold uppercase tracking-wider text-sm">Daily Parade</h3>
-            <p class="text-xs text-gray-600 tracking-widest font-bold mt-1">& Maint Roll</p>
-          </div>
-        </div>
-        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </div>
-    </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5 pb-6">
+    <section class="panel">
+      <div class="flex justify-between items-center mb-2"><h2 class="panel-title">SOP</h2><button onclick="editCommandText('SOP', 'SOP')" class="text-link">Edit</button></div>
+      <div id="sop-preview" class="command-text-preview"></div>
+    </section>
+    <section class="panel">
+      <div class="flex justify-between items-center mb-2"><h2 class="panel-title">General Instructions</h2><button onclick="editCommandText('GENERAL_INSTRUCTIONS', 'General Instructions')" class="text-link">Edit</button></div>
+      <div id="instructions-preview" class="command-text-preview"></div>
+    </section>
   </div>
 </div>

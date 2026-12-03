@@ -64,7 +64,7 @@ window.editMaintenanceLog = async function(e, id, vehicle_id, date, remarks) {
 
 async function deleteMaintenanceLog(e, id) {
   if (e) e.stopPropagation();
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete this maintenance log?`))) return;
   const res = await api('/api/maintenance-logs/' + id, { method: 'DELETE' });
   if (res && res.success) {
     loadMaintenanceLogs();

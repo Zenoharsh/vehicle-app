@@ -82,7 +82,7 @@ window.editLauncher = function(e, id, name, coy, status, remarks) {
 
 async function deleteLauncher(e, id, name) {
   if (e) e.stopPropagation();
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete launcher ${name}?`))) return;
   const res = await api('/api/launchers/' + id, { method: 'DELETE' });
   if (res && res.success) {
     loadLaunchers();
@@ -119,4 +119,4 @@ function initLauncherForm() {
       }
     };
   }
-}
+}

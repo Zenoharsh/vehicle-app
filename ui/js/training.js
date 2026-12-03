@@ -72,7 +72,7 @@ window.editTraining = async function(e, id, title, cat, date, remarks, vehicle_i
 
 async function deleteTraining(e, id, title) {
   if (e) e.stopPropagation();
-  if (!(await showConfirm())) return;
+  if (!(await showConfirm(`Delete training ${title}?`))) return;
   const res = await api('/api/training/' + id, { method: 'DELETE' });
   if (res && res.success) {
     loadTraining();
@@ -126,4 +126,4 @@ window.filterTraining = function() {
     }
   });
 }
-
+
